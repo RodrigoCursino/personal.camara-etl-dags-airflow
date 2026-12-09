@@ -111,9 +111,11 @@ def pipeline_eventos():
         )
 
     bronze = etl_layer("bronze")
+    silver = etl_layer("silver")
+    gold = etl_layer("gold")
 
     # Cada camada só começa quando a anterior terminou para todas as UFs
-    bronze
+    bronze >> silver >> gold
 
 
 pipeline_eventos()
