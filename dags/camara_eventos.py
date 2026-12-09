@@ -82,7 +82,7 @@ def pipeline_eventos():
     # --- Orquestração Dinâmica com .partial() e .expand() ---
     parametros_lista = build_parameter_matrix()
 
-    def etl_layer(layer: str):
+    def etl_layer(layer: str, domain: str = "eventos"):
         """Uma instância mapeada (1 pod) por item da matriz período."""
     
         return KubernetesPodOperator.partial(
@@ -102,7 +102,7 @@ def pipeline_eventos():
             arguments=parametros_lista.map(
                 lambda item: [
                     "--env", "dev",
-                    "--domain", "eventos",
+                    "--domain", domain,
                     "--layer", layer,
                     "--ano", item["ano"],
                     "--mes", item["mes"],
@@ -112,7 +112,7 @@ def pipeline_eventos():
 
     bronze = etl_layer("bronze")
     silver = etl_layer("silver")
-    gold = etl_layer("gold")
+    gold = etl_layer("gold", "votacoes")
 
     # Cada camada só começa quando a anterior terminou para todas as UFs
     bronze >> silver >> gold
