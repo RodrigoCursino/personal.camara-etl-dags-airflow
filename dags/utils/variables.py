@@ -29,7 +29,7 @@ env_vars = [
     env("DEBUG", "true"),
     env("LOGGING_LEVEL", "DEBUG"),
     env("TASK_ID", ""),
-    env("EXCUTION_ID", ""),
+    env("EXECUTION_ID", ""),
     # Fila (RabbitMQ)
     env("QUEUE_TYPE", "rabbitmq"),
     env("RABBITMQ_HOST", "rabbitmq"),

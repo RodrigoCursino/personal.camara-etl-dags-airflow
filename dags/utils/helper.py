@@ -1,5 +1,5 @@
 from kubernetes.client import models as k8s
-from uuid import uuid4, uuid5, NAMESPACE_URL
+from uuid import uuid4
 from datetime import datetime
 from utils.logger import logger
 
@@ -17,7 +17,7 @@ def secret_env(name, secret, key):
 
 
 TASK_ENV_NAME = "TASK_ID"        # uuid por execução de task (muda a cada retry)
-EXECUTION_ENV_NAME = "EXCUTION_ID"  # uuid por DAG run (igual para todas as tasks); nome conforme utils/variables.py
+EXECUTION_ENV_NAME = "EXECUTION_ID"  # run_id do DAG run (igual para todas as tasks); lido por camara-etl/src/utils/logger.py
 
 def ctx_data(context):
     """Campos comuns a todos os logs de task."""
@@ -40,13 +40,13 @@ def ctx_data(context):
     return data
 
 def set_trace_ids(context):
-    """Injeta no env do pod: EXCUTION_ID (por DAG run) e TASK_ID (por execução de task)."""
+    """Injeta no env do pod: EXECUTION_ID (por DAG run) e TASK_ID (por execução de task)."""
     task = context["task"]
     # default_args também se aplica a tasks @task (PythonOperator), que não têm env_vars
     if not hasattr(task, "env_vars"):
         return
-    # uuid5 determinístico: todas as tasks (e retries) do mesmo DAG run obtêm o mesmo valor
-    execution_id = str(uuid5(NAMESPACE_URL, f"{context['dag'].dag_id}/{context['run_id']}"))
+    # run_id do DAG run (ex.: scheduled__2026-12-08T18:00:00+00:00): igual para todas as tasks e retries
+    execution_id = context["run_id"]
     task_id = str(uuid4())
     names = {EXECUTION_ENV_NAME, TASK_ENV_NAME}
     # Copia a lista para não mutar o env_vars compartilhado entre tasks
